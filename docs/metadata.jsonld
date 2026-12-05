@@ -1,0 +1,117 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  "@id": "https://github.com/Stacy006/IS477_CourseProject",
+  "name": "Chicago Traffic Crashes in 2024",
+  "description": "A curated collection of Chicago traffic crash, vehicle, and person records for 2024. The project integrates three datasets to examine differences in injury proportions and injury severity among pedestrians, cyclists, drivers, and passengers, and to compare injury proportions between passenger-car and SUV occupants.",
+  "url": "https://github.com/Stacy006/IS477_CourseProject",
+  "inLanguage": "en",
+  "temporalCoverage": "2024-01-01/2024-12-31",
+  "spatialCoverage": {
+    "@type": "Place",
+    "name": "Chicago, Illinois, United States"
+  },
+  "keywords": [
+    "Chicago",
+    "Traffic crashes",
+    "Road safety",
+    "Injury severity",
+    "Road users",
+    "Passenger cars",
+    "SUVs",
+    "Data curation",
+    "Data integration"
+  ],
+  "creator": [
+    {
+      "@type": "Person",
+      "name": "Stacy Yang"
+    },
+    {
+      "@type": "Person",
+      "name": "Zijian Chen"
+    },
+    {
+      "@type": "Person",
+      "name": "Allen Wang"
+    },
+    {
+      "@type": "Person",
+      "name": "Netsh Sasikumar Lathaasri"
+    }
+  ],
+  "isBasedOn": [
+    {
+      "@type": "Dataset",
+      "name": "Traffic Crashes - Crashes",
+      "identifier": "85ca-t3if",
+      "url": "https://data.cityofchicago.org/d/85ca-t3if",
+      "creator": {
+        "@type": "Organization",
+        "name": "City of Chicago"
+      }
+    },
+    {
+      "@type": "Dataset",
+      "name": "Traffic Crashes - Vehicles",
+      "identifier": "68nd-jvt3",
+      "url": "https://data.cityofchicago.org/d/68nd-jvt3",
+      "creator": {
+        "@type": "Organization",
+        "name": "City of Chicago"
+      }
+    },
+    {
+      "@type": "Dataset",
+      "name": "Traffic Crashes - People",
+      "identifier": "u6pd-qa9d",
+      "url": "https://data.cityofchicago.org/d/u6pd-qa9d",
+      "creator": {
+        "@type": "Organization",
+        "name": "City of Chicago"
+      }
+    }
+  ],
+  "distribution": [
+    {
+      "@type": "DataDownload",
+      "name": "Chicago Traffic Crashes 2024 - Crashes",
+      "description": "Preserved crash-level CSV data containing 112056 records and 49 original variables.",
+      "encodingFormat": "text/csv",
+      "contentUrl": "https://uofi.box.com/shared/static/dt8oj0gwyzj5ljsrlhdo9j8slippl0k3.csv"
+    },
+    {
+      "@type": "DataDownload",
+      "name": "Chicago Traffic Crashes 2024 - Vehicles",
+      "description": "Preserved unit-level CSV data containing 228316 records and 71 original variables.",
+      "encodingFormat": "text/csv",
+      "contentUrl": "https://uofi.box.com/shared/static/wpkwspe8brchx29jo1trh02cvu8g68te.csv"
+    },
+    {
+      "@type": "DataDownload",
+      "name": "Chicago Traffic Crashes 2024 - People",
+      "description": "Preserved person-level CSV data containing 246702 records and 29 original variables.",
+      "encodingFormat": "text/csv",
+      "contentUrl": "https://uofi.box.com/shared/static/tly11qfpfstelltprjhsad7qq617ii7c.csv"
+    }
+  ],
+  "subjectOf": [
+    {
+      "@type": "DigitalDocument",
+      "name": "Data Dictionary",
+      "encodingFormat": "text/markdown",
+      "url": "https://github.com/Stacy006/IS477_CourseProject/blob/main/docs/data_dictionary.md"
+    },
+    {
+      "@type": "DigitalDocument",
+      "name": "Project Documentation",
+      "encodingFormat": "text/markdown",
+      "url": "https://github.com/Stacy006/IS477_CourseProject/blob/main/README.md"
+    },
+    {
+      "@type": "WebPage",
+      "name": "Raw Data Repository",
+      "url": "https://uofi.box.com/s/um4f1xj6sn85lqd67gpy63hrfddvdmsm"
+    }
+  ]
+}
