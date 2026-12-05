@@ -1,1 +1,210 @@
-# IS477_CourseProject
+# Chicago Traffic Crashes in 2024
+
+## Contributors
+
+- Stacy Yang
+- Zijian Chen
+- Allen Wang
+- Netsh Sasikumar Lathaasri
+
+### Individual Contributions
+
+- **Stacy Yang:** Data acquisition, SHA-256 integrity verification, raw data preservation and automated retrieval, Crashes data quality assessment and cleaning, data dictionary development, and machine-readable metadata creation.
+
+<!-- Zijian Chen: Add final contributions. -->
+
+<!-- Allen Wang: Add final contributions. -->
+
+<!-- Netsh Sasikumar Lathaasri: Add final contributions. -->
+
+## Summary
+
+<!-- 500–600 words: motivation, research questions, approach, and key findings. -->
+
+## Data Profile
+
+<!-- Maximum 2,000 words. -->
+
+### Data Sources and Dataset Structure
+
+This project uses three publicly available datasets published by the City of Chicago through the Chicago Data Portal: Traffic Crashes - Crashes, Traffic Crashes - Vehicles, and Traffic Crashes - People. The project focuses on records from January 1 to December 31, 2024.
+
+The three datasets describe traffic crashes at different levels of observation.
+
+| Dataset | Unit of Observation | Records | Variables |
+| --- | --- | ---: | ---: |
+| Crashes | Individual traffic crash | 112,056 | 49 |
+| Vehicles | Individual unit involved in a crash | 228,316 | 71 |
+| People | Individual person involved in a crash | 246,702 | 29 |
+
+#### Crashes Dataset
+
+The [Crashes dataset](https://data.cityofchicago.org/d/85ca-t3if) contains crash-level information, including crash dates, roadway conditions, weather conditions, contributing factors, geographic locations, and reported injury counts. Each crash is identified by `crash_record_id`.
+
+This dataset provides the crash-level context for both research questions and serves as the reference table for linking records across the three datasets.
+
+#### Vehicles Dataset
+
+The [Vehicles dataset](https://data.cityofchicago.org/d/68nd-jvt3) contains information about individual units involved in traffic crashes, including unit types, vehicle types, vehicle characteristics, and driving maneuvers. Each unit is identified by `crash_unit_id`.
+
+The `vehicle_type` variable is particularly relevant to the second research question because it supports the classification of passenger cars and SUVs.
+
+#### People Dataset
+
+The [People dataset](https://data.cityofchicago.org/d/u6pd-qa9d) contains person-level information, including road user types, demographic characteristics, safety equipment, and reported injury classifications. Each person record is identified by `person_id`.
+
+The `person_type` and `injury_classification` variables are central to the first research question, while vehicle linkage information supports the comparison of injury proportions among passenger-car and SUV occupants in the second research question.
+
+Together, these datasets support a person-level analysis that incorporates both crash-level context and vehicle-level characteristics.
+
+### Data Acquisition and Integrity Verification
+
+The three datasets were originally acquired from the Chicago Data Portal using the Socrata API. The [acquire_data.py](acquire_data.py) script retrieves records for the 2024 calendar year and saves them as CSV files.
+
+Because the Chicago Data Portal datasets are continuously updated, retrieving data directly from the API at different times may produce different results. To improve reproducibility, the project preserves fixed copies of the three raw datasets rather than relying exclusively on live API requests.
+
+The preserved datasets are available in the [Box shared folder](https://uofi.box.com/s/um4f1xj6sn85lqd67gpy63hrfddvdmsm). The [download_data.py](download_data.py) script automates the retrieval of these files and saves them to the `data/raw/` directory.
+
+SHA-256 checksums were calculated for the preserved raw datasets to establish reference values for file integrity verification. These checksums allow downloaded files to be compared against the original preserved copies.
+
+This approach distinguishes data acquisition from data retrieval: the original acquisition script documents how the data were collected from the source, while the download script allows future users to retrieve the same preserved data snapshots for reproducible analysis.
+
+### Data Storage and Organization
+
+The project uses a structured directory organization to separate raw data, processed data, integrated data, analytical results, and documentation.
+
+Because each of the three raw CSV files exceeds 50 MB, the original datasets are stored externally in a [Box shared folder](https://uofi.box.com/s/um4f1xj6sn85lqd67gpy63hrfddvdmsm) rather than directly in the GitHub repository.
+
+The following directories organize the project data and supporting materials:
+
+| Directory | Purpose |
+| --- | --- |
+| `data/raw/` | Preserved original CSV datasets retrieved from Box. |
+| `data/processed/` | Cleaned datasets and intermediate processing outputs. |
+| `data/integrated/` | Integrated datasets generated by combining the three data sources. |
+| `results/` | Data quality assessment results and analytical outputs. |
+| `docs/` | Data documentation, quality reports, data dictionary, and machine-readable metadata. |
+
+The three raw datasets are stored locally at the following paths after running `download_data.py`:
+
+- `data/raw/crashes_2024.csv`
+- `data/raw/vehicles_2024.csv`
+- `data/raw/people_2024.csv`
+
+Raw data are kept separate from processed and integrated outputs to preserve the original records and maintain transparency throughout the data curation process. This organization also supports reproducibility by establishing consistent locations for workflow inputs and outputs.
+
+### Data Lifecycle
+
+### Data Integration and Dataset Relationships
+
+### Ethical and Legal Considerations
+
+### Metadata and Data Documentation
+
+To improve data interpretability and transparency, the project provides both human-readable documentation and machine-readable metadata.
+
+The [Data Dictionary](docs/data_dictionary.md) documents all 149 original variables across the three raw datasets, including variable names, official data types, and available field descriptions. It also describes derived variables generated during data cleaning and integration, dataset relationships, and join keys. Variables without official descriptions are explicitly identified to avoid introducing unsupported definitions.
+
+The [Machine-readable Metadata](docs/metadata.jsonld) follows the Schema.org Dataset vocabulary and uses the JSON-LD format. It describes the project title, research scope, contributors, temporal and geographic coverage, original data sources, download locations, and related documentation.
+
+Together, these resources support data discovery, interpretation, reuse, and reproducibility by providing documentation for both human users and automated systems.
+
+## Data Quality
+
+<!-- 500–1,000 words in total. Cover accuracy, completeness, timeliness, and consistency. -->
+
+### Pre-integration Data Quality Assessment
+
+#### Crashes Dataset
+
+The Crashes dataset was assessed across four data quality dimensions using [assess_crashes.py](assess_crashes.py).
+
+- **Completeness:** Several work-zone-related variables had missing rates exceeding 99%, partly because these fields are not applicable to every crash. The `injuries_total` variable was missing in 249 records (0.22%), while latitude and longitude were each missing in 1,189 records (1.06%).
+
+- **Accuracy:** The assessment identified 194 records with a posted speed limit of zero and two crashes involving unusually large numbers of traffic units (16 and 18). These values were identified as potential quality concerns rather than confirmed errors because their accuracy could not be independently verified.
+
+- **Consistency:** No duplicate crash identifiers or mismatches in injury totals were identified. However, three records were classified as `NO INJURY / DRIVE AWAY` despite reporting positive injury counts, indicating potential inconsistencies between crash classifications and injury information.
+
+- **Timeliness:** Police notification occurred more than 24 hours after the crash in 10,528 records (9.40%). These delays may affect the timeliness of recorded crash information but do not necessarily indicate inaccurate records.
+
+Overall, the assessment identified several limitations without establishing sufficient evidence to justify deleting records or replacing uncertain values.
+
+Detailed assessment procedures and results are available in the [Crashes Data Quality Report](docs/crashes_quality_report.md).
+
+#### Vehicles Dataset
+
+#### People Dataset
+
+### Post-integration Data Quality Assessment
+
+## Data Cleaning
+
+<!-- Maximum 1,000 words in total. Connect cleaning operations to identified quality issues. -->
+
+### Crashes Dataset
+
+The [clean_crashes.py](clean_crashes.py) script addresses the consistency and timeliness issues identified during the Crashes data quality assessment. Rather than deleting potentially problematic records or modifying uncertain source values, the script adds three derived variables:
+
+- `injury_type_conflict`: Flags records classified as `NO INJURY / DRIVE AWAY` that contain positive injury counts.
+- `notification_delay_hours`: Calculates the difference between the crash timestamp and the police notification timestamp in hours.
+- `late_notification`: Flags records for which police notification occurred more than 24 hours after the crash.
+
+These operations make potential data quality issues explicit while preserving the original information. Missing values and unusual observations are retained because there is insufficient evidence to determine appropriate replacements.
+
+The cleaned dataset is saved as `data/processed/crashes_2024_clean.csv`. All 112,056 original records are retained, and the number of variables increases from 49 to 52.
+
+The script also reloads the cleaned dataset to check its row count, column count, duplicate crash identifiers, injury conflicts, and late notification counts. Definitions of the derived variables are provided in the [Data Dictionary](docs/data_dictionary.md).
+
+### Vehicles Dataset
+
+### People Dataset
+
+## Findings
+
+<!-- Approximately 500 words in total. Include numerical results and at least one visualization. -->
+
+### Research Question 1
+
+How do injury proportions and injury severity distributions differ among pedestrians, cyclists, drivers, and passengers in recorded Chicago traffic crashes in 2024?
+
+### Research Question 2
+
+Among drivers and passengers, how do injury proportions differ between passenger-car and SUV occupants?
+
+## Future Work
+
+<!-- 500–1,000 words. -->
+
+## Challenges
+
+One challenge was maintaining reproducibility when working with continuously updated public datasets. Repeated API requests may return different records over time, making it difficult to reproduce the same analytical results. To address this issue, fixed copies of the raw datasets were preserved in Box, and an automated download script was developed to retrieve these files.
+
+Another challenge was distinguishing genuine data quality problems from missing or unusual values that may be valid in specific circumstances. For example, missing work-zone information may reflect non-applicability rather than incomplete reporting. Instead of making unsupported corrections, the project retained the original values and introduced quality flags where appropriate.
+
+Developing a comprehensive data dictionary also required careful comparison between the raw CSV files and official source metadata. Fields without official descriptions were explicitly documented to avoid introducing unsupported interpretations.
+
+<!-- Other team members: Add challenges related to vehicle and people data processing, integration, analysis, and workflow reproducibility. -->
+
+## Reproducing
+
+### Software Requirements and Dependencies
+
+### Data Retrieval
+
+### Automated Workflow
+
+### Expected Outputs
+
+## References
+
+### Datasets
+
+- City of Chicago. (n.d.). *Traffic Crashes - Crashes* [Data set]. Chicago Data Portal. https://data.cityofchicago.org/d/85ca-t3if
+
+- City of Chicago. (n.d.). *Traffic Crashes - Vehicles* [Data set]. Chicago Data Portal. https://data.cityofchicago.org/d/68nd-jvt3
+
+- City of Chicago. (n.d.). *Traffic Crashes - People* [Data set]. Chicago Data Portal. https://data.cityofchicago.org/d/u6pd-qa9d
+
+### Software
+
+### Additional References
