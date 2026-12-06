@@ -255,8 +255,9 @@ To execute the workflow, run: python run_all.py
 
 To test data curation using existing raw datasets, run: python run_all.py --skip-download --curation-only
 
-All nine stages of the local curation test completed
-successfully. The workflow automatically stops if a script fails.
+The data curation workflow was successfully reproduced from a fresh GitHub clone using a new Python 3.14 virtual environment. All ten curation stages, including automated data retrieval, completed without code or path modifications.
+
+The SHA-256 checksums of the cleaned and integrated datasets matched those generated during the previous execution. The workflow automatically stops if a script fails.
 ### Expected Outputs
 The data curation workflow generates the following outputs:
 
