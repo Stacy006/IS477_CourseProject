@@ -1,0 +1,11 @@
+Check,Passed
+Full row count preserved,True
+Full column names preserved,True
+Identifiers preserved,True
+Vehicle groups preserved,True
+Type status preserved,True
+No invalid nonblank vehicle IDs,True
+No duplicate nonblank crash-vehicle keys,True
+Comparison row count correct,True
+Comparison identifiers preserved,True
+Comparison vehicle groups preserved,True

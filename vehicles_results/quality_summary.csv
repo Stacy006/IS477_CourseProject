@@ -1,0 +1,45 @@
+Check,Count
+Vehicle records,228316
+Crash records,112056
+crash_unit_id blank,0
+crash_unit_id unknown,0
+crash_unit_id N/A,0
+crash_record_id blank,0
+crash_record_id unknown,0
+crash_record_id N/A,0
+unit_no blank,0
+unit_no unknown,0
+unit_no N/A,0
+crash_date blank,0
+crash_date unknown,0
+crash_date N/A,0
+unit_type blank,162
+unit_type unknown,0
+unit_type N/A,0
+vehicle_type blank,6155
+vehicle_type unknown,17186
+vehicle_type N/A,0
+vehicle_id blank,6155
+vehicle_id unknown,0
+vehicle_id N/A,0
+Invalid nonblank unit IDs,0
+Unusual nonblank crash IDs,0
+Invalid dates in selected records,0
+Dates outside selected year,0
+Rows with duplicate unit IDs,0
+Rows with duplicate crash-unit pairs,0
+Duplicate IDs in Crashes,0
+Unmatched nonblank crash IDs,0
+Different linked crash dates,0
+crash_unit_id whitespace changes,0
+crash_record_id whitespace changes,0
+unit_no whitespace changes,0
+crash_date whitespace changes,0
+unit_type whitespace changes,0
+vehicle_type whitespace changes,0
+vehicle_id whitespace changes,0
+crash_record_id capitalization changes,228316
+unit_type capitalization changes,0
+vehicle_type capitalization changes,0
+Invalid VEHICLE_ID,0
+Duplicate crash-vehicle pairs,0

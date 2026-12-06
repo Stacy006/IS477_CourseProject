@@ -1,0 +1,11 @@
+Check,Count
+Cleaned Vehicles records,228316
+Comparison records,172267
+Missing VEHICLE_ID,6155
+Vehicle group: PASSENGER_CAR,136486
+Vehicle group: OTHER_OR_UNRESOLVED,56049
+Vehicle group: SUV,35781
+Type status: REPORTED,204975
+Type status: UNKNOWN,17186
+Type status: NOT_APPLICABLE,5940
+Type status: MISSING,215
