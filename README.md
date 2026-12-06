@@ -227,7 +227,7 @@ Missing and unknown vehicle classifications were preserved rather than estimated
 ## Reproducing
 
 ### Software Requirements and Dependencies
-The workflow requires Python 3.11 or later and the following packages:
+The workflow was tested using Python 3.14 and the following packages:
 
 - pandas (3.0.6)
 - requests (2.34.2)
