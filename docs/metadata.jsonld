@@ -6,6 +6,7 @@
   "description": "A curated collection of Chicago traffic crash, vehicle, and person records for 2024. The project integrates three datasets to examine differences in injury proportions and injury severity among pedestrians, cyclists, drivers, and passengers, and to compare injury proportions between passenger-car and SUV occupants.",
   "url": "https://github.com/Stacy006/IS477_CourseProject",
   "inLanguage": "en",
+  "license": "https://github.com/Stacy006/IS477_CourseProject/blob/main/DATA_LICENSE.md",
   "temporalCoverage": "2024-01-01/2024-12-31",
   "spatialCoverage": {
     "@type": "Place",
