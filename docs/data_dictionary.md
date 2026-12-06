@@ -257,11 +257,12 @@ These variables document potential inconsistencies and reporting delays without 
 
 ### 3.2 Vehicles Derived Variables
 
-- Script: [vehicle_assessment.py](../vehicle_assessment.py)
+- Assessment script: [vehicle_assessment.py](../vehicle_assessment.py)
+- Cleaning script: [clean_vehicles.py](../clean_vehicles.py)
 - Main output: `data/processed/vehicles_2024_cleaned.csv`
 - Filtered output: `data/processed/cars_vs_suvs_2024.csv`
 
-The supplied Vehicles script selects the following seven original variables:
+Both the Vehicles assessment and cleaning scripts read the preserved raw CSV snapshots. The cleaning script selects the following seven original Vehicles variables:
 
 - `crash_unit_id`
 - `crash_record_id`
@@ -304,7 +305,11 @@ Six derived variables are added to the selected fields.
 
 The filtered output retains passenger-car and SUV records that satisfy the script's identifier, duplication, crash linkage, and year-selection checks.
 
-**Implementation note:** The supplied version of `vehicle_assessment.py` retrieves its input records from the Chicago Data Portal API rather than directly reading the preserved raw CSV snapshots. Consequently, its output row count may differ from the preserved Vehicles snapshot.
+**Implementation note:** Both `vehicle_assessment.py` and `clean_vehicles.py` use the preserved raw CSV snapshots rather than retrieving new records from the Chicago Data Portal API.
+
+The cleaned Vehicles dataset retains all 228,316 records and contains 13 variables: seven selected original variables and six derived variables. The filtered passenger-car and SUV comparison dataset contains 172,267 records.
+
+All ten post-cleaning validation checks passed, as documented in the [Vehicles Cleaning Validation Results](../vehicles_results/vehicles_cleaning_validation.csv).
 
 ### 3.3 People Derived Variables
 
@@ -549,7 +554,8 @@ City of Chicago. Traffic Crashes - People. Chicago Data Portal.
 Project implementation references:
 
 - [Crashes cleaning script](../clean_crashes.py)
-- [Vehicles assessment and cleaning script](../vehicle_assessment.py)
+- [Vehicles assessment script](../vehicle_assessment.py)
+- [Vehicles cleaning script](../clean_vehicles.py)
 - [People assessment script](../assess_people.py)
 - [People cleaning script](../clean_people.py)
 - [Data integration script](../integrate_data.py)
