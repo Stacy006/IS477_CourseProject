@@ -13,7 +13,7 @@
 
 <!-- Zijian Chen: Add final contributions. -->
 
-<!-- Allen Wang: Add final contributions. -->
+- **Allen Wang:** Conducted Vehicles data quality assessment and cleaning, standardized identifiers and vehicle classifications, implemented post-cleaning validation, developed the automated run-all workflow, documented software dependencies, and prepared data reuse and software licensing documentation. Tested the data curation workflow from integrity verification through post-integration quality assessment.
 
 <!-- Netsh Sasikumar Lathaasri: Add final contributions. -->
 
@@ -98,6 +98,14 @@ Raw data are kept separate from processed and integrated outputs to preserve the
 ### Data Integration and Dataset Relationships
 
 ### Ethical and Legal Considerations
+All three datasets are publicly available through the Chicago Data Portal and are subject to the City of Chicago's Data Terms of Use. The original data sources are properly cited, and their applicable reuse terms are documented in [DATA_LICENSE.md](DATA_LICENSE.md).
+
+The project uses the datasets for educational and research purposes. Original data are preserved separately from cleaned and integrated datasets to maintain transparency and prevent unintended modifications to source records.
+
+Although the datasets are publicly available, the project respects individual privacy by focusing on aggregated injury patterns rather than attempting to identify individuals involved in traffic crashes.
+
+The software developed by the project team is intended to be released under the [MIT License](LICENSE), subject to agreement among the contributors. This license does not apply to the
+original City of Chicago datasets.
 
 ### Metadata and Data Documentation
 
@@ -132,6 +140,21 @@ Overall, the assessment identified several limitations without establishing suff
 Detailed assessment procedures and results are available in the [Crashes Data Quality Report](docs/crashes_quality_report.md).
 
 #### Vehicles Dataset
+The Vehicles dataset contains 228,316 records and was assessed
+using [vehicle_assessment.py](vehicle_assessment.py) across
+four data quality dimensions.
+
+- **Completeness:** A total of 6,155 records (2.70%) had missing vehicle IDs and vehicle types, while 162 records (0.07%) had missing unit types. Additionally, 17,186 records (7.53%) had vehicle types classified as UNKNOWN. Most missing vehicle IDs were associated with pedestrians, bicycles, and non-motor vehicles, suggesting that many missing values were structurally appropriate.
+- **Accuracy:** Identifier format checks identified no invalid nonblank vehicle IDs, invalid crash unit IDs, or unusual crash record IDs. However, these checks establish format validity rather than independently verifying the accuracy of the original reported information.
+
+- **Consistency:** No duplicate crash unit IDs, duplicate nonblank crash-vehicle key combinations, unmatched crash identifiers, or conflicting linked crash dates were identified. Capitalization differences in all 228,316 crash record IDs were identified for normalization before integration.
+
+- **Timeliness:** All retrieved records contained valid crash dates within the 2024 calendar year. However, the original acquisition filter excluded records without valid crash dates. Preserved data snapshots were used to maintain consistency across repeated executions.
+
+Overall, the assessment supports integration with the Crashes and People datasets while identifying missing and unknown vehicle classifications as limitations for vehicle comparisons.
+
+Detailed assessment procedures and results are available in the
+[Vehicles Data Quality Report](vehicles_data_quality_report.md).
 
 #### People Dataset
 
@@ -156,6 +179,18 @@ The cleaned dataset is saved as `data/processed/crashes_2024_clean.csv`. All 112
 The script also reloads the cleaned dataset to check its row count, column count, duplicate crash identifiers, injury conflicts, and late notification counts. Definitions of the derived variables are provided in the [Data Dictionary](docs/data_dictionary.md).
 
 ### Vehicles Dataset
+The Vehicles dataset was cleaned using [clean_vehicles.py](clean_vehicles.py) to address identified quality issues.
+
+- **Formatting:** Standardized whitespace and converted crash record IDs to uppercase for consistent integration.
+- **Missing values:** Distinguished missing, unknown, andnon-applicable vehicle types without imputing values.
+- **Classification:** Grouped vehicles into PASSENGER_CAR, SUV, and OTHER_OR_UNRESOLVED.
+- **Identifiers:** Retained vehicle IDs and crash unit IDs to support dataset linkage.
+
+All 228,316 records were preserved, including 136,486 passenger cars, 35,781 SUVs, and 56,049 other or unresolved units. A separate comparison dataset contains 172,267 passenger cars and SUVs.
+
+All ten post-cleaning validation checks passed, confirming record preservation, classification consistency, and identifier integrity.
+
+See the [Vehicles Data Quality Report](vehicles_data_quality_report.md) for detailed methods and results.
 
 ### People Dataset
 
@@ -185,16 +220,54 @@ Developing a comprehensive data dictionary also required careful comparison betw
 
 <!-- Other team members: Add challenges related to vehicle and people data processing, integration, analysis, and workflow reproducibility. -->
 
+Another challenge was maintaining consistent vehicle identifiers across datasets. Capitalization differences and the initial omission of vehicle IDs complicated integration. These issues were resolved by standardizing crash identifiers and retaining vehicle IDs during cleaning.
+
+Missing and unknown vehicle classifications were preserved rather than estimated. Additionally, separating assessment and cleaning into individual scripts and using fixed data snapshots improved workflow automation and reproducibility.
+
 ## Reproducing
 
 ### Software Requirements and Dependencies
+The workflow requires Python 3.11 or later and the following packages:
 
+- pandas (3.0.6)
+- requests (2.34.2)
+
+Package versions are specified in [requirements.txt](requirements.txt).
+
+Install the dependencies using: python -m pip install -r requirements.txt
 ### Data Retrieval
+The original datasets are preserved in a [Box shared folder](https://uofi.box.com/s/um4f1xj6sn85lqd67gpy63hrfddvdmsm).
 
+The [download_data.py](download_data.py) script automatically downloads the three datasets into data/raw/ and calculates their SHA-256 checksums.
+
+Preserved snapshots ensure that repeated executions use consistent input data.
 ### Automated Workflow
+The [run_all.py](run_all.py) script coordinates the complete workflow through separate Python scripts in the following order:
 
+1. Data retrieval and integrity checks.
+2. Pre-integration quality assessment.
+3. Data cleaning.
+4. Data integration.
+5. Post-integration quality assessment.
+6. Data analysis and visualization.
+
+To execute the workflow, run: python run_all.py
+
+To test data curation using existing raw datasets, run: python run_all.py --skip-download --curation-only
+
+All nine stages of the local curation test completed
+successfully. The workflow automatically stops if a script fails.
 ### Expected Outputs
+The data curation workflow generates the following outputs:
 
+- Raw datasets in data/raw/.
+- Cleaned datasets in data/processed/.
+- Data quality and validation reports.
+- An integrated dataset in data/integrated/ containing
+  246,702 records and 72 columns.
+- Integration assessment results in results/integration/.
+
+All ten Vehicles cleaning validation checks and all eight post-integration validation checks passed successfully.
 ## References
 
 ### Datasets
@@ -206,5 +279,13 @@ Developing a comprehensive data dictionary also required careful comparison betw
 - City of Chicago. (n.d.). *Traffic Crashes - People* [Data set]. Chicago Data Portal. https://data.cityofchicago.org/d/u6pd-qa9d
 
 ### Software
+- Python Software Foundation. (n.d.). *Python* [Computer software].
+  https://www.python.org/
+
+- pandas development team. (n.d.). *pandas* (Version 3.0.6)
+  [Computer software]. https://pandas.pydata.org/
+
+- Requests contributors. (n.d.). *Requests* (Version 2.34.2)
+  [Computer software]. https://requests.readthedocs.io/
 
 ### Additional References
