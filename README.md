@@ -75,7 +75,7 @@ Because the Chicago Data Portal datasets are continuously updated, retrieving da
 
 The preserved datasets are available in the [Box shared folder](https://uofi.box.com/s/um4f1xj6sn85lqd67gpy63hrfddvdmsm). The [download_data.py](download_data.py) script automates the retrieval of these files and saves them to the `data/raw/` directory.
 
-SHA-256 checksums were calculated for the preserved raw datasets to establish reference values for file integrity verification. These checksums allow downloaded files to be compared against the original preserved copies.
+The downloader checks each file against the SHA-256 digest of the Box snapshot used for the final analysis. It replaces the local CSV only after verification succeeds. The [input checks](check_crashes.py) also verify all three digests when reusing previously downloaded files.
 
 This approach distinguishes data acquisition from data retrieval: the original acquisition script documents how the data were collected from the source, while the download script allows future users to retrieve the same preserved data snapshots for reproducible analysis.
 
@@ -299,7 +299,7 @@ From a fresh clone, open a terminal in the repository root and activate a new Py
 ### Data Retrieval
 The original datasets are preserved in a [Box shared folder](https://uofi.box.com/s/um4f1xj6sn85lqd67gpy63hrfddvdmsm).
 
-The [download_data.py](download_data.py) script automatically downloads the three datasets into data/raw/ and calculates their SHA-256 checksums.
+The [download_data.py](download_data.py) script automatically downloads the three datasets into `data/raw/` and verifies their SHA-256 checksums against the values recorded in the script.
 
 Preserved snapshots ensure that repeated executions use consistent input data.
 ### Automated Workflow
@@ -318,7 +318,7 @@ To test data curation using existing raw snapshots, run `python run_all.py --ski
 
 The full workflow was run in a fresh checkout with the final analysis added and a new Python 3.14.5 environment. All eleven stages completed, including Box retrieval, both joins, post-integration validation and figure generation. An independent tally against the Box People and Vehicles inputs reproduced the injury counts for all six comparison groups and the sixteen road-user severity counts.
 
-The SHA-256 checksums of the cleaned and integrated datasets matched those generated during the previous execution. The workflow automatically stops if a script fails.
+The SHA-256 checksums of the cleaned and integrated datasets matched those generated during the previous execution. If any of the eight integration checks fails, the workflow saves the diagnostic tables and stops before generating new analytical results.
 ### Expected Outputs
 The data curation workflow generates the following outputs:
 

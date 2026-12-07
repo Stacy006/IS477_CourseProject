@@ -239,3 +239,6 @@ summary = [
 pd.DataFrame(summary, columns=["item", "value"]).to_csv(results_dir + "/summary.csv", index=False)
 print(pd.DataFrame(summary, columns=["item", "value"]).to_string(index=False))
 print("Results saved to", results_dir)
+failed = validation.loc[~validation["passed"], "check"].tolist()
+if failed:
+    raise SystemExit("Integration validation failed: " + ", ".join(failed))
