@@ -15,7 +15,7 @@
 
 - **Allen Wang:** Conducted Vehicles data quality assessment and cleaning, standardized identifiers and vehicle classifications, implemented post-cleaning validation, developed the automated run-all workflow, documented software dependencies, and prepared data reuse and software licensing documentation. Tested the data curation workflow from integrity verification through post-integration quality assessment.
 
-- **Netsh Sasikumar Lathaasri:** Implemented the People–Crashes–Vehicles joins and assessed the resulting person-level dataset, including identifier uniqueness, date agreement, injury agreement and vehicle linkage. [Integration work and contributor statement](StatusReport.md)
+- **Netsh Sasikumar Lathaasri:** Integrated the cleaned Crashes, Vehicles, and People datasets with [integrate_data.py](integrate_data.py), documented the dataset relationships and join keys, and built the post-integration quality checks in [assess_integration.py](assess_integration.py). Wrote the [Integration Quality Report](docs/integration_quality_report.md), found and helped resolve the missing `vehicle_id` problem in the cleaned Vehicles file, and updated the integration scripts to use the preserved Box datasets instead of the API.
 
 ## Summary
 
@@ -109,7 +109,28 @@ The [project plan](ProjectPlan.md) defined two questions and their denominators 
 
 ### Data Integration and Dataset Relationships
 
-The [integration script](integrate_data.py) starts with one row per person. It left-joins Crashes on the normalized `crash_record_id`, then Vehicles on the pair (`crash_record_id`, `vehicle_id`). The crash key can recur across people, and occupants of the same vehicle can share both join keys. The script checks that the lookup keys are unique on the reference side and excludes blank vehicle IDs from that lookup. It keeps unmatched people in the integrated table and assigns an explicit linkage status. For the occupant comparison, `rq2_vehicle_group` identifies linked passenger cars, linked SUVs and the reasons other records fall outside the comparison. [Field definitions](docs/data_dictionary.md) · [Cohort counts](results/analysis/cohort_counts.csv)
+The three datasets describe the same crashes at three levels. One crash can have many vehicles and many people, and one vehicle can have many people.
+
+| Dataset | One row is | Key used |
+| --- | --- | --- |
+| Crashes | One crash | `crash_record_id` |
+| Vehicles | One unit in a crash | `crash_unit_id`; `crash_record_id` + `vehicle_id` |
+| People | One person in a crash | `person_id`; `crash_record_id`; `crash_record_id` + `vehicle_id` |
+
+The [integrate_data.py](integrate_data.py) script uses cleaned People as the base table, so the integrated dataset has one row per person. It adds columns from the other two datasets with two left joins:
+
+1. People to Crashes on `crash_record_id`.
+2. People to Vehicles on `crash_record_id` + `vehicle_id`. Only Vehicles rows that have a `vehicle_id` are used in this join.
+
+Before joining, the script trims and uppercases all IDs. The raw Crashes and Vehicles files use lowercase `crash_record_id` values, while the cleaned People file uses uppercase, so without this step no Crashes records would match. The script also stops with an error if a join key repeats in Crashes or Vehicles, or if a join changes the number of People rows.
+
+The Vehicles `crash_unit_id` is not used to link people to vehicles. The People `vehicle_id` matches the Vehicles `vehicle_id` within the same crash. See the [Data Dictionary](docs/data_dictionary.md) for the metadata discrepancy.
+
+The integrated file is `data/integrated/people_crashes_vehicles_2024.csv`. It has 246,702 rows and 72 columns: all cleaned People columns, 13 Crashes columns, 7 Vehicles columns, and three status columns. `crash_link_status` and `vehicle_link_status` show whether each person matched, and `rq2_vehicle_group` marks each driver and passenger as passenger car, SUV, or excluded. The file is 162 MB, so it is not stored in GitHub.
+
+Allen's first cleaned Vehicles file did not keep `vehicle_id`, so the Vehicles join was not possible. Allen updated his Vehicles scripts to keep it. I then changed `integrate_data.py` to read his cleaned file and added a check that every `vehicle_id` equals the raw value for the same `crash_unit_id`. All results stayed the same.
+
+Crash and vehicle values repeat for every person in the same crash or vehicle. Count crashes and vehicles from the Crashes and Vehicles datasets, not from the integrated file.
 
 ### Ethical and Legal Considerations
 All three datasets are publicly available through the Chicago Data Portal and are subject to the City of Chicago's Data Terms of Use. The original data sources are properly cited, and their applicable reuse terms are documented in [DATA_LICENSE.md](DATA_LICENSE.md).
@@ -178,7 +199,18 @@ For consistency, person IDs were unique, every person matched a crash and all 24
 
 ### Post-integration Data Quality Assessment
 
-The [post-integration checks](assess_integration.py) found 246,702 unique people after both joins, the same count as before either join. All eight checks passed. Linked person and crash dates agreed for 246,702 records, and linked person and vehicle dates agreed for 240,716. For 111,807 comparable crashes, the injury counts aggregated from people agreed with the recorded crash totals and component categories. Another 249 crashes lacked person records and had missing crash-level injury values. They cannot contribute person outcomes. Vehicle linkage was complete for nonblank person-side vehicle keys. No vehicle ID was invented for the remaining 5,986 people. [Validation checks](results/integration/validation.csv) · [Injury agreement](results/integration/injury_agreement.csv)
+The [assess_integration.py](assess_integration.py) script checks the integrated dataset on the four quality dimensions. All eight validation checks in [validation.csv](results/integration/validation.csv) passed. Full tables are in [results/integration/](results/integration) and the [Integration Quality Report](docs/integration_quality_report.md).
+
+- **Consistency:** All 246,702 People records are kept, with no duplicate `person_id` and no extra rows from the joins. There are no duplicate keys in Crashes or Vehicles. Crash dates in People match Crashes for all records and match Vehicles for all 240,716 linked records.
+
+- **Completeness:** All People records matched a crash. Of 246,702 people, 240,716 linked to a vehicle. Another 5,940 have no `vehicle_id` as expected, because they are pedestrians, cyclists, or non-motor-vehicle users. The remaining 46 (37 drivers and 9 non-contact-vehicle records) have no `vehicle_id` in the source data. They are kept and labeled `NO_VEHICLE_ID_UNEXPECTED`. No person with a `vehicle_id` failed to match. In the other direction, 28,363 vehicle units have no person record (parked, driverless, or disabled vehicles), and 249 crashes have no People records.
+
+- **Accuracy:** Injury counts from People match the Crashes injury fields for all 111,807 crashes that have injury data, in every injury category. This shows the datasets agree with each other. It does not prove the injuries were recorded correctly.
+- **Timeliness:** All crash dates in the three datasets are in 2024. The raw files do not store a download date or a portal update date, so this check uses crash dates and SHA-256 values. The Box files are fixed copies, so repeated downloads give the same data, but the live portal may have changed since.
+
+For Research Question 2, 147,010 drivers and passengers are in passenger cars and 40,093 are in SUVs. Another 53,595 are excluded because their vehicle type is another type or unknown, and 37 drivers are excluded because they have no vehicle link. These are eligibility counts, not analysis results.
+
+The Box files differ slightly from our first API download. Compared with the earlier extract, one crash, its two units and two people have different identifiers in the Box snapshot. No counts or check results changed.
 
 ## Data Cleaning
 
@@ -284,6 +316,8 @@ Another challenge was maintaining consistent vehicle identifiers across datasets
 
 Missing and unknown vehicle classifications were preserved rather than estimated. Additionally, separating assessment and cleaning into individual scripts and using fixed data snapshots improved workflow automation and reproducibility.
 
+For integration, the main challenge was linking People to Vehicles. Allen's first cleaned Vehicles file did not keep `vehicle_id`, and the crash ID capitalization differed between files. I standardized the IDs, documented the problem in the status report, and switched to Allen's updated file once it kept `vehicle_id`. Another challenge was that 46 people have no `vehicle_id` in the source data, including 37 drivers. I kept them, labeled them, and excluded them from the passenger-car and SUV comparison rather than guessing their vehicles. Finally, when the team moved to the Box files, I reran the full workflow from the Box downloads to confirm the integration results did not change.
+
 ## Reproducing
 
 ### Software Requirements and Dependencies
@@ -312,7 +346,7 @@ The [run_all.py](run_all.py) script coordinates the complete workflow through se
 5. Post-integration quality assessment.
 6. Data analysis and visualization.
 
-To execute the workflow, run `python run_all.py`. Allow network access to Box for the fixed CSVs and to the Chicago Data Portal for source update metadata queried by the integration assessment. The analysis reads the locally generated `data/integrated/people_crashes_vehicles_2024.csv`.
+To execute the workflow, run `python run_all.py`. Allow network access to Box for the fixed CSVs. Once downloaded, those snapshots support all remaining stages offline. The analysis reads the locally generated `data/integrated/people_crashes_vehicles_2024.csv`.
 
 To test data curation using existing raw snapshots, run `python run_all.py --skip-download --curation-only`. To regenerate the analytical tables and figures from an existing integrated file, run `python analyze_data.py`.
 
