@@ -17,7 +17,7 @@
 
 - **Netsh Sasikumar Lathaasri:** Integrated the cleaned Crashes, Vehicles, and People datasets with [integrate_data.py](integrate_data.py), documented the dataset relationships and join keys, and built the post-integration quality checks in [assess_integration.py](assess_integration.py). Wrote the [Integration Quality Report](docs/integration_quality_report.md), found and helped resolve the missing `vehicle_id` problem in the cleaned Vehicles file, and updated the integration scripts to use the preserved Box datasets instead of the API.
 
-- **Netsh Sasikumar Lathaasri:** Integrated the cleaned Crashes, Vehicles, and People datasets with [integrate_data.py](integrate_data.py), documented the dataset relationships and join keys, and built the post-integration quality checks in [assess_integration.py](assess_integration.py). Wrote the [Integration Quality Report](docs/integration_quality_report.md), found and helped resolve the missing `vehicle_id` problem in the cleaned Vehicles file, and updated the integration scripts to use the preserved Box datasets instead of the API.
+## Summary
 
 In 2024, Chicago police recorded 112,056 traffic crashes. A crash report can tell us that someone was hurt, but answering who was hurt requires the individual records. A crash involving a driver, a passenger and a pedestrian contributes one event to the Crashes table and three observations to a person-level comparison. We used that distinction to ask two questions. How did injury proportions and severity differ among pedestrians, cyclists, drivers and passengers in recorded crashes? Among drivers and passengers who could be linked to a passenger car or an SUV, how did the proportion injured differ by vehicle group?
 
@@ -312,7 +312,6 @@ A second challenge was choosing which records could inform each comparison. Drop
 
 The two figures for road users also require different denominators. A share of injured pedestrians with incapacitating injuries answers a different question from a share of all pedestrians with known outcomes who were injured. We kept separate tables for occurrence and severity, labeled each chart with its population and reconciled the four severity counts against every group's injured total. An independent tally from the raw People and Vehicles files reproduced the group counts. This provided an opportunity to detect an incorrect join or a changed denominator even if the plotted bars happened to look plausible.
 
-
 Another challenge was maintaining consistent vehicle identifiers across datasets. Capitalization differences and the initial omission of vehicle IDs complicated integration. These issues were resolved by standardizing crash identifiers and retaining vehicle IDs during cleaning.
 
 Missing and unknown vehicle classifications were preserved rather than estimated. Additionally, separating assessment and cleaning into individual scripts and using fixed data snapshots improved workflow automation and reproducibility.
@@ -353,7 +352,7 @@ To test data curation using existing raw snapshots, run `python run_all.py --ski
 
 The full workflow was run in a fresh checkout with the final analysis added and a new Python 3.14.5 environment. All eleven stages completed, including Box retrieval, both joins, post-integration validation and figure generation. An independent tally against the Box People and Vehicles inputs reproduced the injury counts for all six comparison groups and the sixteen road-user severity counts.
 
-The SHA-256 checksums of the cleaned and integrated datasets matched those generated during the previous execution. If any of the eight integration checks fails, the workflow saves the diagnostic tables and stops before generating new analytical results.
+The four processed-file hashes in the [integration summary](results/integration/summary.csv) correspond to CSVs with LF line endings. On Windows the generated CSVs used CRLF. Converting those line endings to LF reproduced all four reference hashes. The original Box downloads are verified byte for byte on every platform. If any of the eight integration checks fails, the workflow saves the diagnostic tables and stops before generating new analytical results.
 ### Expected Outputs
 The data curation workflow generates the following outputs:
 
