@@ -1,0 +1,9 @@
+check,passed
+people_rows_preserved,True
+no_row_multiplication,True
+person_id_unique_in_output,True
+all_people_matched_crashes,True
+no_people_with_vehicle_id_unmatched,True
+linked_dates_agree,True
+injury_counts_agree,True
+vehicle_ids_match_raw_vehicles,True

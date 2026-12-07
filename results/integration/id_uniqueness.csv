@@ -1,0 +1,5 @@
+dataset,record_level,key,rows,rows_with_blank_key,duplicate_key_rows
+integrated,person,person_id,246702,0,0
+crashes,crash,crash_record_id,112056,0,0
+vehicles,unit,crash_unit_id,228316,0,0
+vehicles,vehicle within crash,crash_record_id+vehicle_id,228316,6155,0

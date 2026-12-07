@@ -1,0 +1,8 @@
+dataset,column,pattern,nonblank,unusual_format
+integrated,person_id,^[OP][0-9]+$,246702,0
+integrated,crash_record_id,^[A-F0-9]{128}$,246702,0
+integrated,vehicle_id,^[0-9]+$,240716,0
+crashes,crash_record_id,^[A-F0-9]{128}$,112056,0
+vehicles,crash_record_id,^[A-F0-9]{128}$,228316,0
+vehicles,vehicle_id,^[0-9]+$,222161,0
+vehicles,crash_unit_id,^[0-9]+$,228316,0

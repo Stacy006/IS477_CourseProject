@@ -1,0 +1,7 @@
+crashes_field,people_categories,crashes_compared,agree,people_higher,people_lower,crashes_value_missing,crashes_without_people,agreement_percent
+injuries_fatal,FATAL,111807,111807,0,0,249,249,100.0
+injuries_incapacitating,INCAPACITATING,111807,111807,0,0,249,249,100.0
+injuries_non_incapacitating,NONINCAPACITATING,111807,111807,0,0,249,249,100.0
+injuries_reported_not_evident,REPORTED_NOT_EVIDENT,111807,111807,0,0,249,249,100.0
+injuries_total,FATAL+INCAPACITATING+NONINCAPACITATING+REPORTED_NOT_EVIDENT,111807,111807,0,0,249,249,100.0
+injuries_no_indication,NO_INJURY,111807,111807,0,0,249,249,100.0

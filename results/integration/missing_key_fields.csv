@@ -1,0 +1,10 @@
+field,rows_checked,blank,unknown,blank_percent
+person_id,246702,0,0,0.0
+crash_record_id,246702,0,0,0.0
+person_type,246702,0,0,0.0
+crash_date,246702,0,0,0.0
+injury_classification,246702,39,0,0.0158
+vehicle_id,246702,5986,0,2.4264
+crashes_injuries_total,246702,0,0,0.0
+vehicles_vehicle_type (linked rows),240716,0,17298,0.0
+vehicles_unit_type (linked rows),240716,1,0,0.0004
