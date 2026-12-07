@@ -1,0 +1,13 @@
+dataset,check,value
+people,earliest_crash_date,2024-01-01 00:00:00
+people,latest_crash_date,2024-12-31 23:47:00
+people,dates_outside_2024,0
+crashes,earliest_crash_date,2024-01-01 00:00:00
+crashes,latest_crash_date,2024-12-31 23:47:00
+crashes,dates_outside_2024,0
+vehicles,earliest_crash_date,2024-01-01 00:00:00
+vehicles,latest_crash_date,2024-12-31 23:47:00
+vehicles,dates_outside_2024,0
+crashes,raw_file_sha256,433bfe788082d50b0ba664c097500e441b800cf7d178ca02dcbd887ef3ec4ed8
+vehicles,raw_file_sha256,3e68baa2478f88851b465a38b5c1062351ab5a7990dabe08b7c29d0d032be6e7
+people,raw_file_sha256,5c740ce9afcd95d4b3658567d13e0eed79fcda2fcc5afba5fd7deac03dd0c637

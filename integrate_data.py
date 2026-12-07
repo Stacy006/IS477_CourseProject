@@ -24,6 +24,15 @@ def clean_ids(df):
     return df
 
 
+def drop_merge_column(df, new_name):
+    df[new_name] = df["_merge"]
+    keep = []
+    for col in df.columns:
+        if col != "_merge":
+            keep.append(col)
+    return df[keep]
+
+
 people = pd.read_csv(people_file, dtype=str, keep_default_na=False)
 crashes = pd.read_csv(crashes_file, dtype=str, keep_default_na=False)
 vehicles = pd.read_csv(vehicles_file, dtype=str, keep_default_na=False)
@@ -34,37 +43,34 @@ vehicles = clean_ids(vehicles)
 
 for col in ["crash_record_id", "vehicle_id"] + vehicle_columns:
     if col not in vehicles.columns:
-        raise ValueError("Vehicles file is missing " + col + ". Run vehicle_assessment.py first.")
+        raise ValueError("Vehicles file is missing " + col + ". Run clean_vehicles.py first.")
 
 print("People rows:", len(people))
 print("Crashes rows:", len(crashes))
 print("Vehicles rows:", len(vehicles))
 
-crash_part = crashes[crash_columns].copy()
-new_names = {}
+crash_part = crashes[["crash_record_id"]].copy()
 for col in crash_columns:
     if col != "crash_record_id":
-        new_names[col] = "crashes_" + col
-crash_part = crash_part.rename(columns=new_names)
+        crash_part["crashes_" + col] = crashes[col]
 
 vehicle_part = vehicles[vehicles["vehicle_id"] != ""]
-vehicle_part = vehicle_part[["crash_record_id", "vehicle_id"] + vehicle_columns].copy()
-new_names = {}
+vehicle_lookup = vehicle_part[["crash_record_id", "vehicle_id"]].copy()
 for col in vehicle_columns:
-    new_names[col] = "vehicles_" + col
-vehicle_part = vehicle_part.rename(columns=new_names)
+    vehicle_lookup["vehicles_" + col] = vehicle_part[col]
+vehicle_part = vehicle_lookup
 
-if crash_part["crash_record_id"].duplicated().sum() > 0:
+if len(crash_part) != len(crash_part.drop_duplicates(subset=["crash_record_id"])):
     raise ValueError("Crashes has duplicate crash_record_id values.")
-if vehicle_part.duplicated(subset=["crash_record_id", "vehicle_id"]).sum() > 0:
+if len(vehicle_part) != len(vehicle_part.drop_duplicates(subset=["crash_record_id", "vehicle_id"])):
     raise ValueError("Vehicles has duplicate crash_record_id + vehicle_id values.")
 
 rows_before = len(people)
 merged = people.merge(crash_part, on="crash_record_id", how="left", indicator=True)
-merged = merged.rename(columns={"_merge": "crash_merge"})
+merged = drop_merge_column(merged, "crash_merge")
 rows_after_crashes = len(merged)
 merged = merged.merge(vehicle_part, on=["crash_record_id", "vehicle_id"], how="left", indicator=True)
-merged = merged.rename(columns={"_merge": "vehicle_merge"})
+merged = drop_merge_column(merged, "vehicle_merge")
 rows_after_vehicles = len(merged)
 
 if rows_after_crashes != rows_before or rows_after_vehicles != rows_before:
@@ -88,7 +94,11 @@ merged.loc[occupant & linked, "rq2_vehicle_group"] = "EXCLUDED_OTHER_OR_UNRESOLV
 merged.loc[occupant & linked & (merged["vehicles_vehicle_group"] == "PASSENGER_CAR"), "rq2_vehicle_group"] = "PASSENGER_CAR"
 merged.loc[occupant & linked & (merged["vehicles_vehicle_group"] == "SUV"), "rq2_vehicle_group"] = "SUV"
 
-merged = merged.drop(columns=["crash_merge", "vehicle_merge"])
+keep = []
+for col in merged.columns:
+    if col != "crash_merge" and col != "vehicle_merge":
+        keep.append(col)
+merged = merged[keep]
 
 os.makedirs("data/integrated", exist_ok=True)
 os.makedirs(results_dir, exist_ok=True)
@@ -101,7 +111,9 @@ row_counts = pd.DataFrame([
 ], columns=["step", "rows"])
 row_counts.to_csv(results_dir + "/join_row_counts.csv", index=False)
 
-print(row_counts.to_string(index=False))
-print(merged["crash_link_status"].value_counts())
-print(merged["vehicle_link_status"].value_counts())
+print(row_counts)
+for status in sorted(merged["crash_link_status"].drop_duplicates()):
+    print("crash_link_status", status, (merged["crash_link_status"] == status).sum())
+for status in sorted(merged["vehicle_link_status"].drop_duplicates()):
+    print("vehicle_link_status", status, (merged["vehicle_link_status"] == status).sum())
 print("Saved", len(merged), "rows and", len(merged.columns), "columns to", output_file)
