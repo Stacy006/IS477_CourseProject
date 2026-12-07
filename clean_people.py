@@ -2,7 +2,7 @@
 
     python clean_people.py
 
-Place beside assess_people.py and acquire_data.py in the repository root.
+Place beside assess_people.py and download_data.py in the repository root.
 Requires Python >=3.10 and pandas >=2.0. No downloads or joins occur here.
 """
 

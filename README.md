@@ -11,15 +11,25 @@
 
 - **Stacy Yang:** Data acquisition, SHA-256 integrity verification, raw data preservation and automated retrieval, Crashes data quality assessment and cleaning, data dictionary development, and machine-readable metadata creation.
 
-<!-- Zijian Chen: Add final contributions. -->
+- **Zijian Chen:** Assessed and cleaned the People data, documented its derived fields and linkage checks, and validated injury mappings and record preservation. Completed both person-level comparisons, generated the aggregate tables and figures, and integrated the findings, limitations and reproduction instructions into this report.
 
 - **Allen Wang:** Conducted Vehicles data quality assessment and cleaning, standardized identifiers and vehicle classifications, implemented post-cleaning validation, developed the automated run-all workflow, documented software dependencies, and prepared data reuse and software licensing documentation. Tested the data curation workflow from integrity verification through post-integration quality assessment.
 
-<!-- Netsh Sasikumar Lathaasri: Add final contributions. -->
+- **Netsh Sasikumar Lathaasri:** Implemented the People–Crashes–Vehicles joins and assessed the resulting person-level dataset, including identifier uniqueness, date agreement, injury agreement and vehicle linkage. [Integration work and contributor statement](StatusReport.md)
 
 ## Summary
 
-<!-- 500–600 words: motivation, research questions, approach, and key findings. -->
+In 2024, Chicago police recorded 112,056 traffic crashes. A crash report can tell us that someone was hurt, but answering who was hurt requires the individual records. A crash involving a driver, a passenger and a pedestrian contributes one event to the Crashes table and three observations to a person-level comparison. We used that distinction to ask two questions. How did injury proportions and severity differ among pedestrians, cyclists, drivers and passengers in recorded crashes? Among drivers and passengers who could be linked to a passenger car or an SUV, how did the proportion injured differ by vehicle group?
+
+We used three City of Chicago datasets covering January through December 2024. Crashes provides event identifiers, dates and injury totals. Vehicles describes 228,316 units involved in those events, including their unit and vehicle types. People records the roles and reported injuries of 246,702 individuals. We used fixed copies of all three inputs so that changes to the city's historical records would not alter the population midway through the comparison. The workflow downloads those copies, checks the data, standardizes identifiers and joins each person to the corresponding crash and, where possible, vehicle.
+
+We kept everyone in the integrated table and decided eligibility separately for each question. A pedestrian with no vehicle identifier still belongs in the pedestrian comparison. A driver without a vehicle link contributes to the driver results but cannot be assigned to a car or an SUV. The same principle applies to outcome information. A recorded classification of no indication of injury supplies a known outcome. A blank classification leaves the outcome unresolved. Each injury proportion uses people with a known classification as its denominator. For severity, the denominator changes to people already classified as injured within that group.
+
+Pedestrians had the highest proportion injured: 2,935 of 3,345, or 87.74%. Cyclists followed at 71.52%, passengers at 14.07% and drivers at 7.32%. Counts tell a different part of the story. Drivers accounted for 13,994 injured people, the largest count of the four groups, because they made up most of the records. Among injured pedestrians, 451 were classified as having an incapacitating injury and 34 as fatally injured. Together those categories accounted for 16.52% of injured pedestrians. The percentages for injured cyclists, drivers and passengers were 10.60%, 6.72% and 6.24%, respectively.
+
+The vehicle comparison included 146,987 passenger-car occupants and 40,091 SUV occupants with known outcomes. Injuries were recorded for 10.01% and 8.54%, respectively, a difference of 1.46 percentage points calculated before rounding. The data describe people already involved in police-recorded crashes. They provide neither travel exposure nor a controlled comparison of otherwise similar collisions. Differences in traffic conditions, the mix of occupants, reporting practices or circumstances of impact could affect these percentages.
+
+The accompanying tables preserve group sizes, unknown outcomes and exclusions alongside the plotted percentages. This makes it possible to trace a reported number back to the people who qualified for that calculation. The [analysis script](analyze_data.py) and [aggregate results](results/analysis) can also be used to reproduce each figure from the preserved inputs. A second count using the original People and Vehicles files reproduced the group totals, injury counts and all sixteen severity cells.
 
 ## Data Profile
 
@@ -95,7 +105,11 @@ Raw data are kept separate from processed and integrated outputs to preserve the
 
 ### Data Lifecycle
 
+The [project plan](ProjectPlan.md) defined two questions and their denominators before analysis. The team acquired the 2024 records, preserved fixed input files in Box and separated raw data from generated files. Source-specific checks and cleaning preceded the person-level joins. After validating those joins, the [analysis](analyze_data.py) produced aggregate results and figures. The repository pairs these outputs with versioned code, a dictionary and metadata so that a reader can reproduce a published result from its inputs.
+
 ### Data Integration and Dataset Relationships
+
+The [integration script](integrate_data.py) starts with one row per person. It left-joins Crashes on the normalized `crash_record_id`, then Vehicles on the pair (`crash_record_id`, `vehicle_id`). The crash key can recur across people, and occupants of the same vehicle can share both join keys. The script checks that the lookup keys are unique on the reference side and excludes blank vehicle IDs from that lookup. It keeps unmatched people in the integrated table and assigns an explicit linkage status. For the occupant comparison, `rq2_vehicle_group` identifies linked passenger cars, linked SUVs and the reasons other records fall outside the comparison. [Field definitions](docs/data_dictionary.md) · [Cohort counts](results/analysis/cohort_counts.csv)
 
 ### Ethical and Legal Considerations
 All three datasets are publicly available through the Chicago Data Portal and are subject to the City of Chicago's Data Terms of Use. The original data sources are properly cited, and their applicable reuse terms are documented in [DATA_LICENSE.md](DATA_LICENSE.md).
@@ -158,7 +172,13 @@ Detailed assessment procedures and results are available in the
 
 #### People Dataset
 
+The [People assessment](assess_people.py) checked the categories and identifier formats used to construct the comparison groups. All nonblank person types and injury classifications belonged to recognized categories. This supports consistent coding; police classifications alone cannot establish the accuracy of a medical outcome. For completeness, 39 of 246,702 people lacked an injury classification. Vehicle IDs were missing for 5,986 people, including all 3,345 pedestrians and all 2,349 cyclists. Among drivers and passengers, 37 drivers and zero passengers lacked a vehicle ID. A missing vehicle link therefore has different consequences for the two research questions.
+
+For consistency, person IDs were unique, every person matched a crash and all 240,716 people with a vehicle ID matched a vehicle on the composite key. Linked timestamps agreed. For timeliness, all retained crash dates could be parsed and fell within 2024. This check describes coverage of the dated extract. It cannot measure how promptly a police report was entered or how many undated records an upstream date filter excluded. [People quality report](docs/people_quality_report.md) · [Linkage by person type](results/people/vehicle_links_by_person_type.csv)
+
 ### Post-integration Data Quality Assessment
+
+The [post-integration checks](assess_integration.py) found 246,702 unique people after both joins, the same count as before either join. All eight checks passed. Linked person and crash dates agreed for 246,702 records, and linked person and vehicle dates agreed for 240,716. For 111,807 comparable crashes, the injury counts aggregated from people agreed with the recorded crash totals and component categories. Another 249 crashes lacked person records and had missing crash-level injury values. They cannot contribute person outcomes. Vehicle linkage was complete for nonblank person-side vehicle keys. No vehicle ID was invented for the remaining 5,986 people. [Validation checks](results/integration/validation.csv) · [Injury agreement](results/integration/injury_agreement.csv)
 
 ## Data Cleaning
 
@@ -182,7 +202,7 @@ The script also reloads the cleaned dataset to check its row count, column count
 The Vehicles dataset was cleaned using [clean_vehicles.py](clean_vehicles.py) to address identified quality issues.
 
 - **Formatting:** Standardized whitespace and converted crash record IDs to uppercase for consistent integration.
-- **Missing values:** Distinguished missing, unknown, andnon-applicable vehicle types without imputing values.
+- **Missing values:** Distinguished missing, unknown, and non-applicable vehicle types without imputing values.
 - **Classification:** Grouped vehicles into PASSENGER_CAR, SUV, and OTHER_OR_UNRESOLVED.
 - **Identifiers:** Retained vehicle IDs and crash unit IDs to support dataset linkage.
 
@@ -194,21 +214,57 @@ See the [Vehicles Data Quality Report](vehicles_data_quality_report.md) for deta
 
 ### People Dataset
 
-## Findings
+The [People cleaning script](clean_people.py) preserved all 246,702 rows and the 29 original columns. It standardized identifier case and surrounding whitespace to support exact joins and converted valid timestamps to a consistent representation. Five analysis fields and fifteen review flags brought the cleaned file to 49 columns. The flags retain ambiguous observations for review. For example, an absent vehicle link cannot disqualify a pedestrian from the road-user analysis.
 
-<!-- Approximately 500 words in total. Include numerical results and at least one visualization. -->
+The script maps four person types to the comparison groups and retains other types separately. Fatal, incapacitating, nonincapacitating and reported-but-not-evident injuries map to `injured=True`. Only an explicit `NO INDICATION OF INJURY` maps to false. A missing or unresolved classification leaves both injury status and severity blank. This preserves the difference between 39 missing outcomes and 220,957 recorded without an indication of injury. Seven saved checks verify row preservation, CSV round trips, identifier order and nullable injury fields. [Validation](results/people/validation.csv) · [Field changes](results/people/changed_fields.csv) · [Data dictionary](docs/data_dictionary.md)
+
+## Findings
 
 ### Research Question 1
 
-How do injury proportions and injury severity distributions differ among pedestrians, cyclists, drivers, and passengers in recorded Chicago traffic crashes in 2024?
+How do injury proportions and injury severity distributions differ among pedestrians, cyclists, drivers and passengers in recorded Chicago crashes in 2024?
+
+| Road user | All people | Known injury status | Injured | Missing or unknown | Injured / known |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Pedestrians | 3,345 | 3,345 | 2,935 | 0 | 87.74% |
+| Cyclists | 2,349 | 2,349 | 1,680 | 0 | 71.52% |
+| Drivers | 191,076 | 191,076 | 13,994 | 0 | 7.32% |
+| Passengers | 49,659 | 49,625 | 6,982 | 34 | 14.07% |
+
+Pedestrians had the highest injury proportion and drivers the lowest. Nearly nine in ten recorded pedestrians had a reported injury, compared with approximately one in fourteen drivers. Drivers nevertheless accounted for the largest number of injured people. They were also the largest group in the file, with more than 57 times as many records as pedestrians. Comparing both counts and proportions matters here: the group with the greatest number of recorded injuries and the group with the highest share injured answer different questions. The four groups cover 246,429 people. Another 273 people had other road-user classifications and remain in the integrated dataset. [Group counts and denominators](results/analysis/road_user_injury.csv) · [Cohort accounting](results/analysis/cohort_counts.csv)
+
+![Bar chart of injury proportions among four road-user groups, with pedestrians highest at 87.74 percent.](results/analysis/road_user_injury.png)
+
+The severity comparison considers only injured people. Nonincapacitating injury was the most frequent classification in all four groups. Its share ranged from 48.51% of injured passengers to 68.21% of injured cyclists. Among injured pedestrians, 451 of 2,935 had an incapacitating injury and 34 had a fatal injury. Those two categories together represented 16.52% for pedestrians, compared with 10.60% for cyclists, 6.72% for drivers and 6.24% for passengers. Only three cyclist records carried a fatal classification, so small differences in that count would noticeably affect its percentage. The “reported, not evident” category made up 41.67% of injured drivers and 45.24% of injured passengers, compared with about 22% of injured pedestrians and 21% of injured cyclists. These are the classifications recorded in police reports; no clinical follow-up is available in this analysis. [Severity counts and percentages](results/analysis/road_user_severity.csv)
+
+![Stacked bars showing the four injury severity categories within each group of injured people.](results/analysis/road_user_severity.png)
 
 ### Research Question 2
 
 Among drivers and passengers, how do injury proportions differ between passenger-car and SUV occupants?
 
+| Linked occupant group | All occupants | Known injury status | Injured | Missing or unknown | Injured / known |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Passenger car | 147,010 | 146,987 | 14,709 | 23 | 10.01% |
+| SUV | 40,093 | 40,091 | 3,425 | 2 | 8.54% |
+
+Using the unrounded proportions, the passenger-car group was higher by **1.46 percentage points**. The comparison starts with 240,735 drivers and passengers. Of these, 53,595 linked to another or unresolved vehicle type and 37 drivers had no vehicle link. Among the 187,103 occupants in the two named groups, 25 lacked a known injury outcome. Excluding those 25 only from the rate denominator leaves 187,078 occupants available for the comparison. Each occupant contributes one observation, including when several occupants were involved in the same crash. [Vehicle comparison](results/analysis/occupant_injury.csv) · [Exclusions](results/analysis/cohort_counts.csv)
+
+![Bar chart comparing injury among occupants with known outcomes, 10.01 percent in passenger cars and 8.54 percent in SUVs.](results/analysis/occupant_injury.png)
+
+The observed gap describes occupants of recorded crashes with usable vehicle and outcome information. The calculation pools drivers and passengers across different crash circumstances. Vehicle occupancy, impact conditions, speed and reporting may differ between groups. The files also lack the total number of trips made by each group during the year. These limits preclude interpreting the difference as a protective effect of an SUV or as an estimate of injury risk per trip.
+
 ## Future Work
 
-<!-- 500–1,000 words. -->
+The two comparisons suggest different follow-up questions. For pedestrians and cyclists, the largest observed contrast concerns whether an injury was recorded at all. For drivers and passengers in the two vehicle groups, the observed difference is much smaller. A useful next analysis would ask whether these patterns persist within comparable crash circumstances. The Crashes table includes fields for lighting, roadway conditions and time of occurrence. Before creating strata, we would check the number of people and the completeness of the outcome in each combination. Sparse groups would need counts alongside percentages, especially when interpreting fatal injuries.
+
+A second extension would examine drivers and passengers separately within the vehicle comparison. The current analysis deliberately pools them because the question concerns occupants, but the first comparison shows that drivers and passengers have different injury proportions. If the two vehicle groups carry different mixes of drivers and passengers, their pooled proportions could differ even when people in the same role have similar outcomes. A follow-up could report the four role-by-vehicle combinations and then standardize both vehicle groups to the same distribution of roles. Publishing both the original and standardized proportions would show how much of the gap is associated with role composition.
+
+Another question concerns the people left outside the two named vehicle groups. The largest exclusion comprises occupants linked to vehicles with another or unresolved type. These are distinct situations. A driver in a clearly identified truck falls outside the planned comparison by design. An occupant with an unknown vehicle type has insufficient information for assignment. A follow-up could separate the original vehicle labels, tabulate injury classifications within each exclusion reason and assess whether outcomes among unresolved records differ from those in the comparison. This would quantify how selection into the analytic sample shapes its interpretation without guessing a person's vehicle type.
+
+Estimating injuries per trip, mile or hour of travel would require an additional source reporting exposure for the same population and period. The number of people in these crash records supplies none of those denominators. Before linking an exposure source, we would check its geographic boundaries, its definition of a trip and its ability to distinguish vehicle occupants from vehicles. For example, car trips alone cannot supply a denominator for passenger injuries unless there is also information about occupancy. We would document discrepancies in coverage before presenting a travel-based measure.
+
+Finally, this project uses a fixed annual snapshot of records that the publisher can revise. Repeating the analysis for a later snapshot or another year would allow us to examine changes in record counts, classification coverage and vehicle linkage as well as changes in injury proportions. We would archive each input version and compare counts at each stage before interpreting any difference as a change in crash outcomes. If future work adds uncertainty intervals or adjusted comparisons, it should also account for people sharing a crash or vehicle. A sensitivity analysis that resamples entire crashes would retain this dependence. Publishing the group counts, eligibility rules and exact input versions together would let readers distinguish changes in the underlying records from changes introduced by the analytical choices.
 
 ## Challenges
 
@@ -218,7 +274,11 @@ Another challenge was distinguishing genuine data quality problems from missing 
 
 Developing a comprehensive data dictionary also required careful comparison between the raw CSV files and official source metadata. Fields without official descriptions were explicitly documented to avoid introducing unsupported interpretations.
 
-<!-- Other team members: Add challenges related to vehicle and people data processing, integration, analysis, and workflow reproducibility. -->
+One challenge in the People data was preserving the meaning of a blank injury outcome across several CSV reads and writes. A Boolean field has to distinguish an explicit no-injury record from a person whose status is unknown. The cleaning script writes a nullable field, and the analysis reads it explicitly as a nullable Boolean. Regression tests exercise the round trip, including the case where a string that spells “False” could otherwise be interpreted as true. Each output table keeps the total, known and injured counts together so readers can check the effect of missing outcomes directly.
+
+A second challenge was choosing which records could inform each comparison. Dropping everyone without a vehicle ID would have removed all pedestrians and cyclists from the very question that compares them with vehicle occupants. Keeping everyone in the two-vehicle comparison would create an equally serious problem: a crash can involve several vehicles, and a crash ID alone cannot identify a person's vehicle. Using a crash and vehicle key together, keeping the person row during the join and applying eligibility rules at analysis time allowed both questions to use one integrated table. The cohort table reports 53,595 occupants in other or unresolved vehicle types separately from the 37 with no link.
+
+The two figures for road users also require different denominators. A share of injured pedestrians with incapacitating injuries answers a different question from a share of all pedestrians with known outcomes who were injured. We kept separate tables for occurrence and severity, labeled each chart with its population and reconciled the four severity counts against every group's injured total. An independent tally from the raw People and Vehicles files reproduced the group counts. This provided an opportunity to detect an incorrect join or a changed denominator even if the plotted bars happened to look plausible.
 
 Another challenge was maintaining consistent vehicle identifiers across datasets. Capitalization differences and the initial omission of vehicle IDs complicated integration. These issues were resolved by standardizing crash identifiers and retaining vehicle IDs during cleaning.
 
@@ -231,10 +291,11 @@ The workflow was tested using Python 3.14 and the following packages:
 
 - pandas (3.0.6)
 - requests (2.34.2)
+- Matplotlib (3.11.2)
 
 Package versions are specified in [requirements.txt](requirements.txt).
 
-Install the dependencies using: python -m pip install -r requirements.txt
+From a fresh clone, open a terminal in the repository root and activate a new Python 3.14 virtual environment. Install the dependencies with `python -m pip install -r requirements.txt`.
 ### Data Retrieval
 The original datasets are preserved in a [Box shared folder](https://uofi.box.com/s/um4f1xj6sn85lqd67gpy63hrfddvdmsm).
 
@@ -251,11 +312,11 @@ The [run_all.py](run_all.py) script coordinates the complete workflow through se
 5. Post-integration quality assessment.
 6. Data analysis and visualization.
 
-To execute the workflow, run: python run_all.py
+To execute the workflow, run `python run_all.py`. Allow network access to Box for the fixed CSVs and to the Chicago Data Portal for source update metadata queried by the integration assessment. The analysis reads the locally generated `data/integrated/people_crashes_vehicles_2024.csv`.
 
-To test data curation using existing raw datasets, run: python run_all.py --skip-download --curation-only
+To test data curation using existing raw snapshots, run `python run_all.py --skip-download --curation-only`. To regenerate the analytical tables and figures from an existing integrated file, run `python analyze_data.py`.
 
-The data curation workflow was successfully reproduced from a fresh GitHub clone using a new Python 3.14 virtual environment. All ten curation stages, including automated data retrieval, completed without code or path modifications.
+The full workflow was run in a fresh checkout with the final analysis added and a new Python 3.14.5 environment. All eleven stages completed, including Box retrieval, both joins, post-integration validation and figure generation. An independent tally against the Box People and Vehicles inputs reproduced the injury counts for all six comparison groups and the sixteen road-user severity counts.
 
 The SHA-256 checksums of the cleaned and integrated datasets matched those generated during the previous execution. The workflow automatically stops if a script fails.
 ### Expected Outputs
@@ -266,7 +327,8 @@ The data curation workflow generates the following outputs:
 - Data quality and validation reports.
 - An integrated dataset in data/integrated/ containing
   246,702 records and 72 columns.
-- Integration assessment results in results/integration/.
+- [Integration validation](results/integration/validation.csv) and [injury agreement](results/integration/injury_agreement.csv) in `results/integration/`.
+- Four [aggregate tables and three PNG figures](results/analysis) regenerated by [analyze_data.py](analyze_data.py).
 
 All ten Vehicles cleaning validation checks and all eight post-integration validation checks passed successfully.
 ## References
@@ -289,4 +351,4 @@ All ten Vehicles cleaning validation checks and all eight post-integration valid
 - Requests contributors. (n.d.). *Requests* (Version 2.34.2)
   [Computer software]. https://requests.readthedocs.io/
 
-### Additional References
+- Matplotlib development team. (2026). *Matplotlib* (Version 3.11.2) [Computer software]. https://matplotlib.org/

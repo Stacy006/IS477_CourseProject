@@ -4,7 +4,7 @@
     python assess_people.py --people data/processed/people_2024_clean.csv \
         --report-dir data/processed/people_quality_after
 
-Requires Python >=3.10 and pandas >=2.0. Inputs come from acquire_data.py.
+Final-project inputs are fixed CSV snapshots retrieved by download_data.py.
 This script never modifies input files. clean_people.py imports its shared rules.
 Use (crash_record_id, vehicle_id) on both sides, as specified in ProjectPlan.md.
 The current source metadata describes crash_unit_id, but the 2024 snapshot's
@@ -47,7 +47,7 @@ def resolve_path(value):
 
 def read_csv(path, required, only_required=False):
     if not path.is_file():
-        raise FileNotFoundError(f"Missing {path}. Run acquire_data.py first, or pass an input path.")
+        raise FileNotFoundError(f"Missing {path}. Run download_data.py first, or pass an input path.")
     # Preserve leading zeros and literal NA/UNKNOWN tokens for auditing.
     options = {"usecols": lambda column: column in required} if only_required else {}
     frame = pd.read_csv(path, dtype=str, keep_default_na=False, encoding="utf-8-sig", **options)
