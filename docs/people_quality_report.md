@@ -77,10 +77,8 @@ or Netsh's post-integration assessment has been completed.
 as corresponding to Vehicles `crash_unit_id`. In this snapshot, those fields
 contain different numbers and that substitution produced no matches. Actual
 matching supports the Project Plan's use of `vehicle_id` in both datasets.
-Allen's current `viechle assessment.py` selects `crash_unit_id` but omits
-`vehicle_id`; it must retain `vehicle_id` before its output can replace the raw
-Vehicles reference. The People assessment fails explicitly if this field is
-absent. See [vehicle match counts by person type](../results/people/vehicle_links_by_person_type.csv).
+The final [Vehicles cleaning script](../clean_vehicles.py) retains both identifiers.
+The People assessment requires the composite key fields. See [vehicle match counts by person type](../results/people/vehicle_links_by_person_type.csv).
 
 ## 3. Cleaning decisions and derived fields
 
@@ -131,32 +129,25 @@ The preparatory classification counts are:
 | Missing classification | 39 |
 
 Thus 246,663 people have known classifications and 25,706 are classified as
-injured. These totals cover all person types; they are not the completed
-four-group or passenger-car/SUV comparisons. The comparisons and charts remain
-pending. See [classification counts](../results/people/injury_classification_counts.csv)
+injured. The final [analysis](../analyze_data.py) uses these rules to compare the four road-user groups and linked occupants. See the [final findings](../README.md#findings), [comparison tables and charts](../results/analysis), [classification counts](../results/people/injury_classification_counts.csv)
 and [person-type counts](../results/people/person_type_counts.csv).
 
 ## 5. Reproducing this stage
 
 Place both scripts in the repository root. `clean_people.py` imports shared
 definitions from `assess_people.py`; neither performs work when imported.
-Use Python 3.11+ for the existing acquisition script and pandas 2.0+ for these
-People scripts. The recorded validation environment used Python 3.12.14 and
-pandas 3.0.1. Acquisition additionally requires `requests`.
+The November validation used Python 3.12.14 and pandas 3.0.1. For the final workflow, use the repository's pinned dependencies and the fixed Box snapshots. Run from the repository root:
 
 ```bash
-python -m pip install "pandas>=2.0" requests
-python acquire_data.py
+python -m pip install -r requirements.txt
+python download_data.py
 python assess_people.py
 python clean_people.py
 python assess_people.py --people data/processed/people_2024_clean.csv --report-dir data/processed/people_quality_after
 python -m unittest discover -s tests -p "test_people.py" -v
 ```
 
-The first command installs the stage dependencies; Allen will finalize the
-project-wide dependency specification. Existing raw files are reused by the
-acquisition script. People-script relative paths are resolved from the scripts'
-directory. Outputs are:
+People-script relative paths resolve from the scripts' directory. Outputs are:
 
 - `data/processed/people_quality/`: pre-cleaning assessment tables, record checks, and metadata.
 - `data/processed/people_2024_clean.csv`: cleaned People data.
@@ -164,20 +155,12 @@ directory. Outputs are:
 - `data/processed/people_quality_after/`: reassessment results.
 
 Selected aggregate outputs from the verified run are committed under
-[`results/people/`](../results/people). Raw and cleaned People snapshots exceed
-50 MB and are not included in this commit; publishing accessible snapshots and
-the required Box retrieval code remains a team follow-up. The API can currently
-regenerate inputs, but later downloads may differ from the saved hashes. This
-stage has been tested; the team's entire acquisition-to-analysis workflow has
-not yet been validated from a fresh clone.
+[`results/people/`](../results/people). The raw snapshot is available through the team's [Box download script](../download_data.py). Running the full [workflow](../run_all.py) regenerates the cleaned and integrated files locally. The November reference extracts contain selected columns; their byte hashes need not match the final Box files. See the [final reproduction instructions](../README.md#reproducing).
 
 Read `person_id`, `crash_record_id`, and `vehicle_id` as strings downstream, and
 read `injured` as pandas' nullable `boolean`. Normalize identifier case on both
 sides before joining. Do not cast the string `"False"` using Python `bool()`.
 
-## 6. Next steps
+## 6. Final outputs
 
-Coordinate retention of `vehicle_id` with Allen and normalized joins with Netsh;
-complete road-user comparisons, injury-severity charts, and vehicle comparisons
-after integration validation; contribute People field definitions to Stacy's
-data dictionary; and compile completed team sections into the final README.
+The [data dictionary](data_dictionary.md) describes People fields and join keys. The [cohort table](../results/analysis/cohort_counts.csv) identifies included and excluded groups, and the [findings](../README.md#findings) report both comparisons.

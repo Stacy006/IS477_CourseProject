@@ -1,0 +1,11 @@
+partition,category,people
+road_user_group,DRIVER,191076
+road_user_group,PASSENGER,49659
+road_user_group,PEDESTRIAN,3345
+road_user_group,BICYCLE,2349
+road_user_group,OTHER_OR_UNRESOLVED,273
+rq2_vehicle_group,PASSENGER_CAR,147010
+rq2_vehicle_group,EXCLUDED_OTHER_OR_UNRESOLVED_TYPE,53595
+rq2_vehicle_group,SUV,40093
+rq2_vehicle_group,NOT_OCCUPANT,5967
+rq2_vehicle_group,EXCLUDED_NO_VEHICLE_LINK,37
